@@ -10,7 +10,7 @@
 <main>
     <div class="breadcrumb"><a href="../index.html">Statistics</a> / Homework 8</div>
 
-    <h1>Modes of Convergence and Bayesian Inference</h1>
+    <h1>Modes of Convergence, and Bayesian Inference</h1>
     <p class="description">
         The four modes of convergence and their role in the LLN and CLT, the √n scaling,
         and conditional probability, Bayes' theorem and the prior–likelihood–posterior cycle.
@@ -22,106 +22,48 @@
         <h3>Definitions</h3>
         <p>Let X<sub>1</sub>, X<sub>2</sub>, … and X be random variables on the same probability space.</p>
         <ul>
-            <li><strong>In probability</strong> (X<sub>n</sub> →<sup>P</sup> X): for every ε &gt; 0,
-                P(|X<sub>n</sub> − X| &gt; ε) → 0. For a fixed large n, a deviation larger than ε is unlikely.</li>
-            <li><strong>Almost surely</strong> (X<sub>n</sub> →<sup>a.s.</sup> X):
-                P(X<sub>n</sub> → X) = 1. Equivalently, for every ε &gt; 0,
-                P(sup<sub>k≥n</sub> |X<sub>k</sub> − X| &gt; ε) → 0. The whole tail of the sequence stays close,
-                simultaneously, with probability tending to one.</li>
-            <li><strong>In mean square</strong> (X<sub>n</sub> →<sup>L²</sup> X):
-                E|X<sub>n</sub> − X|² → 0. It controls the average squared error, which is closely related to
-                mean squared error (MSE) in estimation.</li>
-            <li><strong>In distribution</strong> (X<sub>n</sub> →<sup>D</sup> X):
-                F<sub>n</sub>(x) → F(x) at every continuity point x of F. Only the distributions matter:
-                the variables need not be defined on the same probability space, and this mode does not
-                assert that X<sub>n</sub> is close to X on individual outcomes.</li>
+            <li><strong>In probability</strong> (X<sub>n</sub> →<sup>P</sup> X): for every ε &gt; 0, P(|X<sub>n</sub> − X| &gt; ε) → 0. For a fixed large n, a large deviation is unlikely.</li>
+            <li><strong>Almost surely</strong> (X<sub>n</sub> →<sup>a.s.</sup> X): P(X<sub>n</sub> → X) = 1. Equivalently, for every ε &gt; 0, P(sup<sub>k≥n</sub> |X<sub>k</sub> − X| &gt; ε) → 0. The whole tail of the sequence stays close, simultaneously.</li>
+            <li><strong>In mean square</strong> (X<sub>n</sub> →<sup>L²</sup> X): E|X<sub>n</sub> − X|² → 0. It controls the average squared error, which is the quantity minimised by many estimators.</li>
+            <li><strong>In distribution</strong> (X<sub>n</sub> →<sup>D</sup> X): F<sub>n</sub>(x) → F(x) at every continuity point x of F. Only the laws matter: the variables need not live on the same space, and no statement is made about X<sub>n</sub> being close to X.</li>
         </ul>
 
-        <h3>Relations between the modes</h3>
+        <h3>Relations</h3>
         <p>
-            Almost-sure convergence implies convergence in probability, which implies convergence in distribution.
-            Mean-square convergence (L²) also implies convergence in probability, because
-            P(|X<sub>n</sub> − X| &gt; ε) ≤ E|X<sub>n</sub> − X|² / ε².
-            The converses are generally false. Almost-sure and L² convergence do not imply each other.
-            If the limit is a constant c, convergence in distribution to c does imply convergence in probability to c.
+            a.s. ⇒ in probability ⇒ in distribution, and L² ⇒ in probability. The last one follows from Markov's inequality:
+            P(|X<sub>n</sub> − X| &gt; ε) ≤ E|X<sub>n</sub> − X|²/ε². Almost sure and L² convergence do not imply each other.
+            Convergence in distribution implies convergence in probability only when the limit is a constant.
         </p>
         <ul>
-            <li><strong>In probability but not almost surely (typewriter sequence):</strong>
-                on [0,1], at level k consider the k indicators of the intervals
-                [(j−1)/k, j/k). Each indicator has probability 1/k and second moment 1/k, but every point
-                belongs to exactly one interval at every level. Therefore the sequence has infinitely many ones
-                on every path, even though it converges to zero in probability and in L².</li>
-            <li><strong>Almost surely but not in L²:</strong>
-                X<sub>n</sub> = n · 1{U &lt; 1/n}, where U is uniform on [0,1]. For every U &gt; 0 only finitely
-                many terms are non-zero, so X<sub>n</sub> → 0 almost surely. However,
-                E(X<sub>n</sub>²) = n, which diverges.</li>
-            <li><strong>In distribution but not in probability:</strong>
-                let X ~ N(0,1) and X<sub>n</sub> = −X for every n. Every X<sub>n</sub> has the same distribution
-                as X, but |X<sub>n</sub> − X| = 2|X| does not tend to zero in probability.</li>
+            <li><strong>In probability but not a.s.</strong> (typewriter sequence): on [0,1], at level k use the k indicators of the intervals [(j−1)/k, j/k). Each has probability 1/k → 0 and second moment 1/k → 0, but every point lies in exactly one interval per level, so X<sub>n</sub> = 1 infinitely often. Table E shows it.</li>
+            <li><strong>A.s. but not L²:</strong> X<sub>n</sub> = n · 1{U &lt; 1/n}. For each U &gt; 0 only finitely many terms are non-zero, so X<sub>n</sub> → 0 a.s., but E X<sub>n</sub>² = n → ∞. Table E shows this as well.</li>
+            <li><strong>In distribution but not in probability:</strong> X ~ N(0,1) and X<sub>n</sub> = −X. All X<sub>n</sub> have the law of X, but |X<sub>n</sub> − X| = 2|X| does not go to 0.</li>
         </ul>
 
         <h3>Role in the LLN, the CLT and other results</h3>
         <ul>
-            <li><strong>Weak Law of Large Numbers (WLLN):</strong>
-                for i.i.d. observations with finite variance, Chebyshev's inequality gives
-                X̄<sub>n</sub> →<sup>P</sup> μ. With finite variance,
-                E(X̄<sub>n</sub> − μ)² = σ²/n, so the convergence also holds in L².
-                Khinchin's WLLN requires only a finite mean for i.i.d. observations.</li>
-            <li><strong>Strong Law of Large Numbers (SLLN):</strong>
-                under the i.i.d. integrability assumptions of the standard strong law,
-                X̄<sub>n</sub> →<sup>a.s.</sup> μ. It says that almost every infinite sequence of observations
-                has a running average that settles at μ. Table A illustrates the weak law and the behaviour
-                of the tail of a sample path.</li>
-            <li><strong>Central Limit Theorem (CLT):</strong>
-                for i.i.d. observations with finite mean μ and finite, non-zero variance σ²,
-                √n (X̄<sub>n</sub> − μ)/σ →<sup>D</sup> N(0,1). The classical CLT describes convergence
-                of distributions, not convergence of individual sample paths. For nested sums,
-                Corr(Z<sub>n</sub>, Z<sub>2n</sub>) = 1/√2. In the normal case,
-                Var(Z<sub>2n</sub> − Z<sub>n</sub>) = 2 − √2 &gt; 0, so this sequence is not Cauchy
-                in probability. This illustrates why the CLT ordinarily gives a distributional limit.</li>
-            <li><strong>Consistency of estimators:</strong>
-                an estimator is consistent if it converges in probability to the true parameter;
-                strong consistency means almost-sure convergence. Mean-square error is
-                MSE = bias² + variance, and MSE → 0 is exactly L² convergence of the estimation error.</li>
-            <li><strong>Slutsky's theorem:</strong>
-                if X<sub>n</sub> →<sup>D</sup> X and Y<sub>n</sub> →<sup>P</sup> c, then
-                X<sub>n</sub>/Y<sub>n</sub> →<sup>D</sup> X/c, provided c ≠ 0.
-                It justifies replacing σ with a consistent sample standard deviation s in the CLT:
-                √n (X̄ − μ)/s is asymptotically standard normal. The delta method uses a related idea.</li>
-            <li><strong>Other examples:</strong>
-                the Glivenko–Cantelli theorem (the empirical CDF converges uniformly to F, almost surely),
-                asymptotic normality of maximum-likelihood estimators, and the Pearson χ² statistic from
-                Homework 7 converging in distribution to a χ² distribution under the null hypothesis
-                and suitable regularity conditions.</li>
+            <li><strong>Weak LLN</strong> (X̄<sub>n</sub> →<sup>P</sup> μ): Chebyshev gives it when σ² &lt; ∞, and Khinchin's theorem needs only a finite mean. With finite variance E(X̄<sub>n</sub> − μ)² = σ²/n, so the convergence also holds in L².</li>
+            <li><strong>Strong LLN</strong> (X̄<sub>n</sub> →<sup>a.s.</sup> μ, Kolmogorov, finite mean): it says that on almost every single sequence of observations the running average settles at μ. Table A compares the two statements.</li>
+            <li><strong>CLT</strong> (√n (X̄<sub>n</sub> − μ)/σ →<sup>D</sup> N(0,1)): convergence in distribution is the only mode that fits. The standardised variables Z<sub>n</sub> and Z<sub>2n</sub> remain correlated only about 0.71, so Z<sub>n</sub> keeps moving and cannot converge in probability. What stabilises is the shape of the law, which is what confidence intervals and tests use.</li>
+            <li><strong>Consistency</strong> of an estimator is convergence in probability (strong consistency: a.s.). Mean square error, MSE = bias² + variance, is L² convergence. Asymptotic normality of estimators is convergence in distribution.</li>
+            <li><strong>Slutsky's theorem</strong>: if X<sub>n</sub> →<sup>D</sup> X and Y<sub>n</sub> →<sup>P</sup> c, then X<sub>n</sub>/Y<sub>n</sub> →<sup>D</sup> X/c. It justifies replacing σ by the sample standard deviation s in the CLT, so that the t-statistic √n (X̄ − μ)/s is asymptotically N(0,1). The delta method has the same structure.</li>
+            <li><strong>Other examples:</strong> Glivenko–Cantelli (the empirical CDF converges to F uniformly, a.s.), asymptotic normality of the maximum likelihood estimator, and Pearson's χ² statistic of Homework 7 converging in distribution to χ²<sub>df</sub>.</li>
         </ul>
 
         <h3>Why √n appears</h3>
         <ul>
-            <li><strong>Additivity of variance:</strong>
-                Var(S<sub>n</sub>) = Σ Var(X<sub>i</sub>) + 2Σ<sub>i&lt;j</sub> Cov(X<sub>i</sub>, X<sub>j</sub>).
-                If the observations are independent (pairwise uncorrelated is enough for this variance identity),
-                the covariance terms vanish and Var(S<sub>n</sub>) = nσ². The sum has mean nμ, while its
-                typical fluctuations have size σ√n.</li>
-            <li><strong>The non-degenerate scaling:</strong>
-                Var(S<sub>n</sub>/n) = σ²/n → 0, so the average concentrates around μ (LLN).
-                Var(S<sub>n</sub>) = nσ² grows without bound, while
-                Var(S<sub>n</sub>/√n) = σ² stays constant. Dividing the centred sum by √n therefore
-                keeps fluctuations on a fixed scale, which is the scale used by the classical CLT.
-                Table C compares these variances.</li>
-            <li><strong>Why dependence matters:</strong>
-                suppose all observations have variance σ² and every pair has the same positive correlation ρ.
-                Then Var(X̄<sub>n</sub>) = σ²(ρ + (1−ρ)/n), which does not tend to zero, and
-                Var(S<sub>n</sub>/√n) = σ²(1 + (n−1)ρ), which grows with n.
-                The usual √n behaviour can therefore fail. CLTs can still hold for suitable dependent sequences
-                (for example, some mixing sequences and martingale differences), but their assumptions and
-                limiting variances must be analysed. With heavy-tailed i.i.d. data in the domain of attraction
-                of an α-stable law, 0 &lt; α &lt; 2, the normalising scale can instead be n<sup>1/α</sup>.</li>
-            <li><strong>In statistical inference:</strong>
-                the standard error of the sample mean is σ/√n. Thus a large-sample confidence interval has
-                the form X̄ ± z·s/√n, and a corresponding test statistic is √n(X̄−μ<sub>0</sub>)/s.
-                Precision improves only at rate √n: halving the margin of error requires about four times
-                as many observations. For regular maximum-likelihood estimators,
-                √n(θ̂−θ) is often asymptotically normal, with variance determined by Fisher information.</li>
+            <li>
+                <strong>Additivity of variance.</strong> Var(S<sub>n</sub>) = Σ Var(X<sub>i</sub>) + 2Σ<sub>i&lt;j</sub> Cov(X<sub>i</sub>, X<sub>j</sub>). If the variables are independent (uncorrelated is enough), the covariances vanish and Var(S<sub>n</sub>) = nσ². The sum S<sub>n</sub> has mean nμ, but its fluctuations have size σ√n only: positive and negative deviations partially cancel.
+            </li>
+            <li>
+                <strong>The scaling that gives a normal limit.</strong> Var(S<sub>n</sub>/n) = σ²/n → 0: the average collapses on μ (LLN, no random limit). Var(S<sub>n</sub>) = nσ² → ∞: no limit. Var(S<sub>n</sub>/√n) = σ² is constant, so dividing by √n is exactly what keeps a random limit, the normal law of the CLT. Table C shows the three variances.
+            </li>
+            <li>
+                <strong>Independence matters.</strong> If every pair has covariance ρ &gt; 0, Var(X̄<sub>n</sub>) = σ²(ρ + (1 − ρ)/n) → ρσ², not 0, and Var(S<sub>n</sub>/√n) = σ²(1 + (n − 1)ρ) grows with n. The mean no longer sharpens and the √n rule fails (Table D). The CLT can still hold for weakly dependent data (mixing sequences, martingale differences), but with a different variance. With infinite variance (heavy tails) the scaling is n<sup>1/α</sup> and the limit is a stable law, not the normal.
+            </li>
+            <li>
+                <strong>In inference.</strong> The standard error of the mean is σ/√n, so confidence intervals are x̄ ± z·s/√n and the test statistic is √n (x̄ − μ<sub>0</sub>)/s. Precision grows only like √n: halving the error costs four times the data, and the sample size for a margin E is n = (zσ/E)². For the maximum likelihood estimator, √n (θ̂ − θ) →<sup>D</sup> N(0, 1/I(θ)).
+            </li>
         </ul>
     </section>
 
@@ -130,68 +72,29 @@
 
         <h3>Conditional probability</h3>
         <ul>
-            <li><strong>In probability theory:</strong>
-                P(A | B) = P(A ∩ B)/P(B), for P(B) &gt; 0. It gives the multiplication rule
-                P(A ∩ B) = P(A | B)P(B) and the law of total probability
-                P(B) = Σ<sub>i</sub> P(B | A<sub>i</sub>)P(A<sub>i</sub>) for a partition {A<sub>i</sub>}.
-                Events A and B are independent iff P(A | B) = P(A), when P(B) &gt; 0.</li>
-            <li><strong>In statistics:</strong>
-                the empirical counterpart is the conditional relative frequency
-                f(F = j | X = i) = n<sub>ij</sub>/n<sub>i·</sub>. In regression,
-                E[Y | X] describes the conditional mean of Y given X. In Bayesian inference,
-                the likelihood is the conditional probability mass function or density of the observed data
-                given a parameter value.</li>
+            <li><strong>Probability:</strong> P(A | B) = P(A ∩ B)/P(B) for P(B) &gt; 0. It gives the multiplication rule P(A ∩ B) = P(A | B)P(B) and the law of total probability P(B) = Σ<sub>i</sub> P(B | A<sub>i</sub>)P(A<sub>i</sub>) for a partition A<sub>i</sub>. A and B are independent iff P(A | B) = P(A), the condition tested in Homework 7.</li>
+            <li><strong>Statistics:</strong> the empirical counterpart is the conditional relative frequency f(F = j | X = i) = n<sub>ij</sub>/n<sub>i·</sub>, and the regression function E[Y | X] summarises how Y depends on X. The likelihood is itself a conditional probability: the probability of the data given the parameter.</li>
         </ul>
 
         <h3>Bayes' theorem</h3>
         <p>
-            Writing P(A ∩ B) in two ways gives
-            P(A | B)P(B) = P(B | A)P(A), hence
-            P(A | B) = P(B | A)P(A)/P(B). If {A<sub>i</sub>} is a partition,
-            P(B) = Σ<sub>i</sub> P(B | A<sub>i</sub>)P(A<sub>i</sub>).
-            For a parameter θ and observed data D, the continuous-parameter version is
+            Writing P(A ∩ B) in two ways, P(A | B)P(B) = P(B | A)P(A), gives
+            P(A | B) = P(B | A) P(A) / P(B), with P(B) = Σ P(B | A<sub>i</sub>)P(A<sub>i</sub>). For a parameter θ and data D:
         </p>
-        <p style="text-align:center;">
-            π(θ | D) = L(θ; D) π(θ) / ∫ L(θ'; D) π(θ') dθ'
-            &emsp; ∝ &emsp; L(θ; D) · π(θ).
-        </p>
+        <p style="text-align:center;">π(θ | D) = L(θ; D) π(θ) / ∫ L(θ'; D) π(θ') dθ' &emsp;∝&emsp; L(θ; D) · π(θ).</p>
 
-        <h3>The three components of Bayesian inference</h3>
+        <h3>The three components</h3>
         <ul>
-            <li><strong>Prior π(θ):</strong>
-                represents uncertainty about θ before observing the current data. It may come from previous
-                studies, expert knowledge, or a principled reference or weakly informative prior.</li>
-            <li><strong>Likelihood L(θ; D):</strong>
-                describes how probable (or, for continuous data, how dense) the observed data are for each
-                possible θ. It is a function of θ, but it is not generally a probability distribution over θ
-                and does not have to integrate to one. Frequentist inference also uses the likelihood,
-                for example by maximising it to obtain the maximum-likelihood estimate (MLE).</li>
-            <li><strong>Posterior π(θ | D):</strong>
-                is the updated probability distribution for θ after observing D. It can be summarised by its
-                mean, mode (MAP), credible interval, or probabilities such as P(θ &gt; c | D).
-                The denominator is the marginal likelihood (evidence), which normalises the posterior and
-                also plays a role in Bayesian model comparison.</li>
+            <li><strong>Prior π(θ):</strong> what is believed about θ before seeing the data. It comes from earlier studies, expert knowledge, or is chosen vague (flat, Jeffreys).</li>
+            <li><strong>Likelihood L(θ; D) = P(D | θ):</strong> how well each value of θ explains the data. As a function of θ it is not a probability distribution (it does not integrate to 1). It is the same object used by frequentist inference, where it is maximised (MLE).</li>
+            <li><strong>Posterior π(θ | D):</strong> the updated belief. It is a genuine distribution for θ, from which one reads the mean, the mode (MAP), a credible interval, or P(θ &gt; c | D). The denominator, the evidence P(D), is only a normalising constant for fixed model, and is used to compare models.</li>
         </ul>
-        <p>
-            For k successes in n independent Bernoulli trials, the likelihood is proportional to
-            L(θ; D) ∝ θ<sup>k</sup>(1−θ)<sup>n−k</sup>. Combining it with a Beta(a,b) prior gives
-            the conjugate posterior Beta(a+k, b+n−k), as illustrated in Tables G–I.
-        </p>
 
-        <h3>Why Bayesian updating matters</h3>
+        <h3>Why the updating matters</h3>
         <ul>
-            <li>It gives posterior probabilities for hypotheses or parameter ranges after seeing the data.
-                This differs from a frequentist p-value, which is a probability of data at least as extreme
-                as the observed data under a specified null hypothesis, not the probability that the null
-                hypothesis is true.</li>
-            <li>Updating is sequential: the posterior after one batch becomes the prior for the next batch.
-                Under the same model and conditional independence assumptions, processing the batches in
-                stages gives the same posterior as processing all observations at once.</li>
-            <li>With a Beta(a,b) prior and k successes in n Bernoulli trials, the posterior is
-                Beta(a+k,b+n−k), and its mean is (a+k)/(a+b+n). This is a weighted average of the prior mean
-                and the observed proportion k/n. Under regularity conditions, with a prior that assigns
-                positive density near the true parameter, the likelihood increasingly dominates as n grows
-                (a phenomenon related to the Bernstein–von Mises theorem).</li>
+            <li>It answers the question one actually asks ("how probable is the hypothesis, given the data?"), while a frequentist p-value gives P(data this extreme | hypothesis).</li>
+            <li>It is sequential: the posterior after the first batch is the prior for the next, and the final result does not depend on the order or the grouping of the data (Table I).</li>
+            <li>Conjugate example: a Beta(a, b) prior with k successes in n Bernoulli trials gives a Beta(a + k, b + n − k) posterior. The posterior mean (a + k)/(a + b + n) is a weighted average of the prior mean and the MLE k/n, with weight n/(a + b + n) on the data. As n grows the data dominate and the prior is forgotten (Bernstein–von Mises).</li>
         </ul>
     </section>
 
@@ -201,11 +104,9 @@
             <p><button id="run">Run</button></p>
         </div>
         <p>
-            The tables are generated when you click Run. Simulations use seeded pseudo-random generators,
-            so the results are reproducible. Part 1 uses X<sub>i</sub> ~ Exp(1) (μ = 1, σ² = 1) for the LLN
-            and CLT, and standard normal variables to illustrate variance scaling. In the Bayesian part,
-            θ is the probability that an attacker penetrates a system, as in the earlier homeworks; a
-            Beta-Binomial example illustrates estimation of an unknown probability.
+            The tables are generated when you click Run. Simulations use a seeded generator, so the numbers do not change between runs.
+            Part 1 uses X<sub>i</sub> ~ Exp(1) (μ = 1, σ² = 1, strongly skewed) for the LLN and CLT, and normal variables for the √n tables.
+            In the Bayesian part, θ is the probability that an attacker penetrates a system, as in the earlier homeworks.
         </p>
 
         <h2>Part 1: convergence</h2>
@@ -221,95 +122,43 @@
         <h3>Convergence</h3>
         <ul>
             <li>
-                <strong>Table A.</strong> The empirical MSE follows the theoretical value σ²/n closely,
-                illustrating L² convergence of the sample mean. The estimated probability of a pointwise
-                deviation larger than 0.1 falls from 0.751 at n = 10 to 0.027 at n = 500 and 0.001 at
-                n = 1,000. At n = 500, Chebyshev's bound is 0.20, much larger than the simulated probability
-                0.027. At n = 100, the pointwise probability is 0.309, while the probability of at least one
-                deviation at some k from 100 through 1,000 is 0.580. The latter event is more demanding
-                because it checks an entire finite tail of each path; it is not the exact infinite-tail
-                probability used in the definition of almost-sure convergence.
+                <strong>Table A.</strong> E(X̄<sub>n</sub> − μ)² matches σ²/n at every n (L² convergence). P(|X̄<sub>n</sub> − μ| &gt; 0.1) falls from 0.75 at n = 10 to 0.03 at n = 500 and to 0 at n = 1000. Chebyshev's bound is valid but loose (0.20 at n = 500, against 0.03). The supremum column is always larger: at n = 100 the deviation at that single n has probability 0.32, but the probability that the path leaves the ε-band at <em>some</em> k ≥ 100 is 0.63. Almost sure convergence requires this second quantity to go to 0, and it does, but more slowly than the first.
             </li>
             <li>
-                <strong>Table B.</strong> The KS distance from N(0,1) falls from 0.159 at n = 1 to about
-                0.016 by n = 30. At n = 100 and 200 it fluctuates around 0.016–0.017, which is close to
-                the Monte Carlo error floor for 8,000 simulated samples. The empirical skewness decreases
-                approximately as 2/√n. The probability P(Z<sub>n</sub> ≤ 1) is 0.862 at n = 1 and
-                0.840 at n = 200, approaching Φ(1) ≈ 0.841.
+                <strong>Table B.</strong> The KS distance to N(0,1) drops from 0.16 at n = 1 to 0.03 at n = 30 and 0.01 at n = 200, which is the size of the simulation noise. The skewness of Z<sub>n</sub> follows 2/√n. Convergence in distribution is real but slow for a skewed variable: P(Z<sub>n</sub> ≤ 1) is 0.873 at n = 1, and 0.840 at n = 200, against Φ(1) = 0.841.
             </li>
             <li>
-                <strong>Tables C and D.</strong> With independent observations, Var(S<sub>n</sub>/√n)
-                stays near 1, while Var(S<sub>n</sub>/n) decreases like 1/n. With pairwise correlation
-                ρ = 0.3, the theoretical variance of S<sub>n</sub>/n approaches 0.3 instead of zero,
-                and Var(S<sub>n</sub>/√n) grows linearly. The simulated last-row estimate is subject to
-                Monte Carlo variation because the common random component contributes to the variance
-                across paths.
+                <strong>Tables C and D.</strong> With independence, Var(S<sub>n</sub>/√n) stays near σ² = 1 for all n, Var(S<sub>n</sub>/n) shrinks like 1/n. With ρ = 0.3, Var(S<sub>n</sub>/n) stays near 0.3 and Var(S<sub>n</sub>/√n) grows with n (3.7, 31, 307, 2875, against the theory 1 + (n − 1)ρ). The last row is about 4% below the theory because the variance is driven by a single common component per path, so with m = 1000 paths its estimate has a relative noise of about 4.5%.
             </li>
             <li>
-                <strong>Table E.</strong> In the typewriter sequence, the probability and second moment of
-                each indicator shrink like 1/k, while every path contains exactly one 1 at each level.
-                This gives convergence in probability and in L², but not almost surely. In the second
-                sequence, P(X<sub>k</sub> ≠ 0) = 1/k and E(X<sub>k</sub>²) = k: almost-sure convergence
-                holds, but L² convergence fails.
+                <strong>Table E.</strong> In the typewriter sequence the probability and the second moment shrink like 1/K, while the number of 1s on a path grows exactly like K: convergence in probability and in L², but not a.s. In the second sequence P(X<sub>K</sub> ≠ 0) = 1/K and each path has few non-zero terms (about 5 up to K = 100, growing like ln K), but E X<sub>K</sub>² = K diverges: a.s. but not L².
             </li>
         </ul>
 
         <h3>Bayes</h3>
         <ul>
             <li>
-                <strong>Table F (base rate).</strong> An alert with 95% sensitivity and a 10% false-positive
-                rate may look reliable, but with a prior attack rate of 1%, the posterior after one alert is
-                only 8.76%. False alerts from the much larger population of normal systems outnumber true
-                alerts. The Monte Carlo check gives 8.82%. A second conditionally independent alert raises
-                the posterior to 47.69%. Changing the prior also changes the conclusion: with priors of
-                0.1%, 10%, and 50%, one alert gives posteriors of 0.94%, 51.35%, and 90.48%, respectively.
+                <strong>Table F (base rate).</strong> An alert with 95% sensitivity and 10% false positives looks reliable, but with a prior attack rate of 1% the posterior after one alert is only 8.8%, because false alerts from the 99% of normal cases outnumber the true ones. The Monte Carlo check (8.7%) agrees with Bayes' formula. A second independent alert raises it to 47.7%. With a prior of 0.1% the posterior is 0.9%, with 10% it is 51%, with 50% it is 90%: the same data give different conclusions under different priors.
             </li>
             <li>
-                <strong>Table G.</strong> With 7 successes in 10 trials, the MLE is 0.70 for every prior,
-                but the posterior means are 0.667 (flat), 0.750 (optimistic), 0.450 (sceptical), and
-                0.518 (strong Beta(50,50) prior). The 95% credible interval is [0.390, 0.891] for the
-                flat prior and [0.244, 0.665] for the sceptical prior. The strong prior gives a much narrower
-                interval, [0.425, 0.611], which is useful only if that prior information is credible.
-                The grid-based posterior mean agrees with the closed-form result.
+                <strong>Table G.</strong> With 7 successes in 10, the MLE is 0.70 for everyone, but the posterior mean is 0.67 (flat), 0.75 (optimistic), 0.45 (sceptical) and 0.52 (strong Beta(50,50) prior). The 95% credible interval is [0.39, 0.89] for the flat prior and [0.24, 0.67] for the sceptical one: with ten observations the prior still matters. The strong prior also gives a much narrower interval (width 0.19, against 0.50), which is justified only if that prior knowledge is trustworthy. The grid posterior and the closed form agree to four decimals.
             </li>
             <li>
-                <strong>Table H.</strong> Keeping the observed success rate at 70%, the gap between the
-                optimistic and sceptical posterior means decreases from 0.300 at n = 10 to 0.053 at
-                n = 100 and 0.0057 at n = 1,000: the data increasingly dominate these two priors.
+                <strong>Table H.</strong> Keeping 70% successes, the gap between the optimistic and the sceptical posterior means is 0.30 at n = 10, 0.055 at n = 100 and 0.006 at n = 1000: the data overwhelm the prior as n grows.
             </li>
             <li>
-                <strong>Table I.</strong> Updating in two batches gives Beta(14,8), exactly the same
-                posterior as using all 20 observations at once (13 successes and 7 failures).
+                <strong>Table I.</strong> Updating in two batches gives the same posterior as using all 20 observations at once (the maximum difference is of order 10<sup>−18</sup>, rounding).
             </li>
             <li>
-                <strong>Table J.</strong> With 2 successes in 10 trials, the flat prior gives
-                P(θ &lt; 1/2 | data) = 0.967. A prior that excludes θ &lt; 1/2 forces this posterior
-                probability to zero and gives posterior mean 0.558. With 200 successes in 1,000 trials,
-                the data strongly favour θ ≈ 0.2 under the flat prior, but the truncated prior can only
-                concentrate just above 0.5. A prior assigning zero probability to a region cannot be
-                corrected by the likelihood.
+                <strong>Table J.</strong> With 2 successes in 10 the flat prior gives P(θ &lt; ½ | data) = 0.97. A prior that excludes θ &lt; ½ forces P(θ &lt; ½ | data) = 0 and a posterior mean of 0.56, and with 200 successes in 1000 (a very clear 20%) it still returns a posterior concentrated at 0.50. A prior with zero mass on some values can never be corrected by data.
             </li>
         </ul>
 
-        <h3>Advantages and limitations of Bayesian inference</h3>
+        <h3>Advantages and limitations of the Bayesian approach</h3>
         <ul>
-            <li><strong>Advantages:</strong>
-                prior information is used explicitly, which can help with small samples; posterior statements
-                about parameters are direct (for example, credible intervals and P(θ &gt; c | D)); sequential
-                updating is natural; priors can regularise estimates; and hierarchical models can be handled
-                within one coherent framework.</li>
-            <li><strong>Limitations:</strong>
-                the prior is a modelling choice, and with little data conclusions can depend strongly on it
-                (Tables F and G). A prior assigning zero probability to a possibility cannot be overturned
-                by data (Table J). A credible interval is not a confidence interval: their interpretations
-                differ, even when their numerical endpoints may sometimes be similar. The grid method here
-                is suitable for a single parameter; realistic complex models may require MCMC or other
-                numerical approximations.</li>
-            <li><strong>Applications and good practice:</strong>
-                Bayesian updating is used in medical diagnosis, intrusion detection, reliability analysis,
-                and estimation of conversion or failure rates. Report sensitivity analyses with several
-                reasonable priors, avoid excluding plausible parameter values without strong justification,
-                and state the model assumptions behind the likelihood.</li>
+            <li><strong>Advantages:</strong> prior information is used explicitly, which helps with small samples; probability statements about the parameter are direct (credible intervals, P(θ &gt; c | D)); sequential updating is natural; the prior acts as regularisation; complex hierarchical models are handled in a single framework.</li>
+            <li><strong>Limitations:</strong> the prior is a modelling choice, and with little data conclusions depend on it (Tables F, G). A prior that assigns zero probability to a possibility cannot be undone by data (Table J). A credible interval is not a confidence interval: they coincide only asymptotically or under special priors. The grid method used here works for a single parameter; realistic models need MCMC or other approximations.</li>
+            <li><strong>Practice:</strong> report a sensitivity analysis with several reasonable priors, avoid priors with zero mass on plausible values, and note that as n grows the likelihood dominates, so Bayesian and frequentist answers agree.</li>
         </ul>
     </section>
 
