@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMWK 9 - Correlation and Regression</title>
+    <link rel="stylesheet" href="../statistics.css">
+</head>
+<body>
+<main>
+    <div class="breadcrumb"><a href="../index.html">Statistics</a> / Homework 9</div>
+
+    <h1>Correlation and Regression</h1>
+    <p class="description">
+        Two regression lines, the correlation coefficient as their geometric mean, and why independence implies uncorrelation.
+    </p>
+
+    <section>
+        <h2>1. Correlation</h2>
+        <p>
+            For paired data (x<sub>i</sub>, y<sub>i</sub>), with sums of squares and cross-products
+            S<sub>xx</sub> = Σ(x<sub>i</sub> − x̄)², S<sub>yy</sub> = Σ(y<sub>i</sub> − ȳ)², S<sub>xy</sub> = Σ(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ),
+            the sample correlation is
+        </p>
+        <p style="text-align:center;">r = S<sub>xy</sub> / √(S<sub>xx</sub> S<sub>yy</sub>).</p>
+        <ul>
+            <li><strong>Range:</strong> −1 ≤ r ≤ 1 (Cauchy–Schwarz). |r| = 1 means the points lie exactly on a line.</li>
+            <li><strong>Meaning:</strong> r measures the linear association only. A strong curved relation can give r ≈ 0 (Section 4).</li>
+            <li><strong>Scale:</strong> r does not change when x or y is multiplied by a positive constant or shifted. The divisors n or n − 1 cancel, so they are omitted here.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>2. The two regression lines</h2>
+        <p>
+            Regression finds the line that best fits the points by least squares. There are two lines, depending on which
+            variable is predicted.
+        </p>
+
+        <h3>Y on X: y = a + bx</h3>
+        <p>
+            Minimise E(a, b) = Σ(y<sub>i</sub> − a − bx<sub>i</sub>)². Setting the partial derivatives to zero:
+        </p>
+        <ul>
+            <li>∂E/∂a = 0 gives Σ(y<sub>i</sub> − a − bx<sub>i</sub>) = 0, so a = ȳ − b x̄. The line passes through (x̄, ȳ).</li>
+            <li>∂E/∂b = 0 gives Σ x<sub>i</sub>(y<sub>i</sub> − a − bx<sub>i</sub>) = 0. Substituting a and using Σ(y<sub>i</sub> − ȳ) = 0 gives Σ(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ) = b Σ(x<sub>i</sub> − x̄)², that is S<sub>xy</sub> = b S<sub>xx</sub>.</li>
+        </ul>
+        <p style="text-align:center;">b = S<sub>xy</sub>/S<sub>xx</sub>,&emsp;a = ȳ − b x̄.</p>
+
+        <h3>X on Y: x = c + dy</h3>
+        <p>The same argument with the roles of x and y exchanged, minimising horizontal instead of vertical distances:</p>
+        <p style="text-align:center;">d = S<sub>xy</sub>/S<sub>yy</sub>,&emsp;c = x̄ − d ȳ.</p>
+        <p>
+            The two lines are different unless |r| = 1. The first minimises vertical errors, the second horizontal errors,
+            and they cross at (x̄, ȳ).
+        </p>
+    </section>
+
+    <section>
+        <h2>3. r is the geometric mean of the slopes</h2>
+        <p>Multiply the two slopes:</p>
+        <p style="text-align:center;">b · d = (S<sub>xy</sub>/S<sub>xx</sub>)(S<sub>xy</sub>/S<sub>yy</sub>) = S<sub>xy</sub>² / (S<sub>xx</sub> S<sub>yy</sub>) = r².</p>
+        <p>
+            So r<sup>2</sup> = bd, and r = sign(S<sub>xy</sub>) √(bd). Since b and d always have the sign of S<sub>xy</sub>, this says that r is
+            the geometric mean of the two regression slopes, with the common sign. The identity is algebraic: it holds for every dataset,
+            not only approximately. Section 5 checks it numerically.
+        </p>
+        <ul>
+            <li>If the lines coincide (|r| = 1), then b = 1/d and bd = 1.</li>
+            <li>If r = 0, both slopes are zero: the lines are horizontal and vertical.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>4. Independence implies uncorrelation</h2>
+        <p>
+            <strong>Claim.</strong> If X and Y are independent with finite variances, then Cov(X, Y) = 0, hence r = 0 in population.
+        </p>
+        <p><strong>Proof.</strong> Cov(X, Y) = E[(X − E X)(Y − E Y)] = E[XY] − E X · E Y.</p>
+        <ul>
+            <li>For discrete variables, independence means P(X = x, Y = y) = P(X = x) P(Y = y) for all x, y. Then
+                E[XY] = Σ<sub>x,y</sub> xy P(X = x)P(Y = y) = (Σ<sub>x</sub> x P(X = x))(Σ<sub>y</sub> y P(Y = y)) = E X · E Y.</li>
+            <li>For continuous variables, the joint density factorises, f(x, y) = f<sub>X</sub>(x) f<sub>Y</sub>(y), and the same argument with integrals applies.</li>
+            <li>Hence Cov(X, Y) = E X · E Y − E X · E Y = 0. Finite means and variances make all the expectations exist. ∎</li>
+        </ul>
+        <p>
+            <strong>The converse is false.</strong> Let X ~ N(0, 1) and Y = X². Then Cov(X, Y) = E X³ = 0 by symmetry, so they are uncorrelated,
+            but Y is completely determined by X, so they are dependent. Uncorrelation rules out only a linear relation.
+        </p>
+    </section>
+
+    <section>
+        <h2>5. Experiments</h2>
+        <div class="card">
+            <p><button id="run">Run</button></p>
+        </div>
+        <p>
+            The results are generated when you click Run. Three datasets of n = 200 are used: a linear relation with noise, an independent pair,
+            and a nonlinear dependent pair. Each plot shows both regression lines: blue for Y on X, orange dashed for X on Y, and the black dot at (x̄, ȳ).
+        </p>
+        <div id="results"></div>
+    </section>
+
+    <section>
+        <h2>6. What the figures show</h2>
+        <ul>
+            <li><strong>Linear dataset:</strong> the two lines are close, with slopes 1.46 and 0.48. Their product is r<sup>2</sup> = 0.71, and r = 0.84 is its square root with the common sign. Table B shows the identity to machine precision.</li>
+            <li><strong>Independent dataset:</strong> the lines are almost horizontal and vertical, and r ≈ 0.001. Under independence r is a random quantity with mean 0 and standard deviation about 1/√n. Table D shows sd = 0.070 against 1/√200 = 0.071.</li>
+            <li><strong>Nonlinear dataset:</strong> the cloud is clearly a parabola, yet the mean of r over repeated samples is 0 (Table D). The regression lines cannot describe this dependence, which is why a small r does not imply independence.</li>
+            <li><strong>Regression is not causation:</strong> the fitted line describes association and gives a prediction rule. A slope of 1.46 does not show that X makes Y increase, without a design that controls confounders.</li>
+        </ul>
+    </section>
+
+    <footer>HMWK 9 - Statistics</footer>
+</main>
+
+<script type="module" src="hw9.js"></script>
+</body>
+</html>
