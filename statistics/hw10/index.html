@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMWK 10 - Poisson Process and Parabolic Regression</title>
+    <link rel="stylesheet" href="../statistics.css">
+</head>
+<body>
+<main>
+    <div class="breadcrumb"><a href="../index.html">Statistics</a> / Homework 10</div>
+
+    <h1>Poisson Process, and Parabolic Regression</h1>
+    <p class="description">
+        Simulation and proofs for the Poisson process; a parabola fitted by least squares, and the coefficient of determination.
+    </p>
+
+    <section>
+        <h2>1. Exercise 1: the Poisson process</h2>
+
+        <h3>Definition</h3>
+        <p>
+            A Poisson process of rate λ &gt; 0 is a counting process N(t) with N(0) = 0 such that:
+        </p>
+        <ul>
+            <li><strong>independent increments:</strong> counts on disjoint intervals are independent;</li>
+            <li><strong>stationary increments:</strong> N(t+h) − N(t) has the same law as N(h);</li>
+            <li><strong>short intervals:</strong> P(N(h) = 1) = λh + o(h) and P(N(h) ≥ 2) = o(h) as h → 0.</li>
+        </ul>
+        <p>
+            Let T<sub>k</sub> be the time of the k-th arrival and X<sub>k</sub> = T<sub>k</sub> − T<sub>k−1</sub> (T<sub>0</sub> = 0) the interarrival times.
+            The simulation uses the inverse transform: if U ~ Uniform(0,1), then X = −ln(1 − U)/λ ~ Exp(λ), and T<sub>k</sub> = X<sub>1</sub> + … + X<sub>k</sub>.
+        </p>
+
+        <h3>Theorem 1: N(t) ~ Poisson(λt)</h3>
+        <p>
+            Let P<sub>n</sub>(t) = P(N(t) = n). Using independent and stationary increments and the short-interval axioms,
+            P<sub>n</sub>(t+h) = P<sub>n</sub>(t)(1 − λh) + P<sub>n−1</sub>(t) λh + o(h). Hence the forward equations
+        </p>
+        <p style="text-align:center;">P<sub>0</sub>′ = −λP<sub>0</sub>,&emsp;P<sub>n</sub>′ = −λP<sub>n</sub> + λP<sub>n−1</sub>,&emsp;P<sub>n</sub>(0) = 0 for n ≥ 1, P<sub>0</sub>(0) = 1.</p>
+        <p>
+            Solve by induction. For n = 0, P<sub>0</sub>(t) = e<sup>−λt</sup>. If the claim holds for n − 1, then
+            (e<sup>λt</sup> P<sub>n</sub>)′ = λ e<sup>λt</sup> P<sub>n−1</sub> = λ (λt)<sup>n−1</sup>/(n−1)! = d/dt [(λt)<sup>n</sup>/n!],
+            and both sides vanish at t = 0 for n ≥ 1. Integrating gives P<sub>n</sub>(t) = e<sup>−λt</sup>(λt)<sup>n</sup>/n!. ∎
+        </p>
+
+        <h3>Theorem 2: the interarrival times are i.i.d. Exp(λ)</h3>
+        <p>
+            P(X<sub>1</sub> &gt; t) = P(N(t) = 0) = e<sup>−λt</sup>, so X<sub>1</sub> ~ Exp(λ).
+            At the arrival time T<sub>k</sub>, the future counts are independent of the past and have the same law as a fresh process
+            (independent and stationary increments). So, conditionally on X<sub>1</sub>, …, X<sub>k</sub>,
+            P(X<sub>k+1</sub> &gt; t | X<sub>1</sub>, …, X<sub>k</sub>) = P(N(t) = 0) = e<sup>−λt</sup>.
+            Conditioning step by step gives P(X<sub>1</sub> &gt; t<sub>1</sub>, …, X<sub>k</sub> &gt; t<sub>k</sub>) = Π e<sup>−λt<sub>i</sub></sup>,
+            which is the joint survival function of independent Exp(λ) variables. ∎
+        </p>
+        <p>
+            <strong>Memorylessness</strong> follows directly: P(X &gt; s + t | X &gt; s) = e<sup>−λ(s+t)</sup>/e<sup>−λs</sup> = e<sup>−λt</sup> = P(X &gt; t).
+            The exponential is the only continuous distribution with this property.
+        </p>
+
+        <h3>Theorem 3: the arrival times are Gamma(k, λ)</h3>
+        <p>
+            The event {T<sub>k</sub> ≤ t} equals {N(t) ≥ k}, so F<sub>k</sub>(t) = P(T<sub>k</sub> ≤ t) = Σ<sub>j≥k</sub> P<sub>j</sub>(t).
+            Differentiating and using the forward equations, the sum telescopes:
+        </p>
+        <p style="text-align:center;">F<sub>k</sub>′(t) = Σ<sub>j≥k</sub> (−λP<sub>j</sub> + λP<sub>j−1</sub>) = λP<sub>k−1</sub>(t) = λ e<sup>−λt</sup>(λt)<sup>k−1</sup>/(k−1)!.</p>
+        <p>
+            This is the density of Gamma(k, λ). Since T<sub>k</sub> is a sum of k i.i.d. Exp(λ) variables, E T<sub>k</sub> = k/λ and Var T<sub>k</sub> = k/λ²,
+            which agree with the density. ∎
+        </p>
+
+        <h3>What is compared in the experiment</h3>
+        <ul>
+            <li><strong>Interarrival:</strong> empirical CDF of X<sub>1</sub> against 1 − e<sup>−λt</sup>; KS distance, mean, variance and memorylessness.</li>
+            <li><strong>Arrival times:</strong> empirical CDF of T<sub>k</sub> against the Erlang CDF 1 − Σ<sub>j&lt;k</sub> e<sup>−λt</sup>(λt)<sup>j</sup>/j! (which is the form used in the code, and equals F<sub>k</sub> by the argument above).</li>
+            <li><strong>Counts:</strong> the frequencies of N(t) against Poisson(λt) at a fixed t, and the correlation between X<sub>1</sub> and X<sub>2</sub> (independence).</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>2. Exercise 2: parabolic regression and R²</h2>
+
+        <h3>Least squares for a parabola</h3>
+        <p>
+            Fit y = a + bx + cx² by minimising Σ(y<sub>i</sub> − a − bx<sub>i</sub> − cx<sub>i</sub>²)². Write u<sub>i</sub> = x<sub>i</sub> − x̄ and
+            fit y = α + βu + γu² (same model, since α = a + bx̄ + cx̄² and γ = c). The normal equations are
+        </p>
+        <p style="text-align:center;">
+            [ n&emsp;&nbsp;0&emsp;&nbsp;S<sub>2</sub> ] [α]&nbsp;&nbsp;=&nbsp;&nbsp;[ Σy&nbsp;&nbsp;]<br>
+            [ 0&emsp;&nbsp;S<sub>2</sub>&emsp;S<sub>3</sub> ] [β]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ Σuy ]<br>
+            [ S<sub>2</sub>&emsp;S<sub>3</sub>&emsp;S<sub>4</sub> ] [γ]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ Σu²y ]
+        </p>
+        <p>
+            with S<sub>k</sub> = Σu<sup>k</sup>. Because Σu = 0, the first row gives nα + S<sub>2</sub>γ = Σy. The 3×3 system is then solved jointly for (α, β, γ) by Gaussian elimination with partial pivoting; the second row couples β and γ through S<sub>3</sub>, so the coefficients of the parabola are not simply the line's slope plus a correction, unless S<sub>3</sub> = 0 (symmetric x). Then a = α − βx̄ + γx̄², b = β − 2γx̄, c = γ.
+        </p>
+
+        <h3>R² and its connection with the correlation</h3>
+        <ul>
+            <li><strong>Definition:</strong> R² = 1 − SSE/SST, with SSE = Σ(y<sub>i</sub> − ŷ<sub>i</sub>)² and SST = Σ(y<sub>i</sub> − ȳ)². It is the fraction of variance of y explained by the model.</li>
+            <li>
+                <strong>Line:</strong> R² = r², where r is the Pearson correlation between x and y. Indeed the fitted values ŷ = a + bx are an affine function of x, so corr(y, ŷ)<sup>2</sup> = corr(x, y)<sup>2</sup>.
+            </li>
+            <li>
+                <strong>Theorem (any least squares fit with intercept):</strong> R² = corr(y, ŷ)². Proof: the normal equations make the residuals orthogonal to the fitted values,
+                Σ(y − ŷ)(ŷ − ȳ) = 0. Hence Σ(y − ȳ)(ŷ − ȳ) = Σ(ŷ − ȳ)², so
+                corr(y, ŷ)² = [Σ(ŷ − ȳ)²]² / [Σ(y − ȳ)² Σ(ŷ − ȳ)²] = Σ(ŷ − ȳ)² / Σ(y − ȳ)² = 1 − SSE/SST = R². ∎
+            </li>
+            <li>
+                <strong>Parabola:</strong> ŷ is no longer an affine function of x, so R² is the squared correlation between y and ŷ, not between y and x. The parabola nests the line,
+                so R²<sub>parab</sub> ≥ r² always, and R²<sub>parab</sub> − r² = (1 − r²) ρ², where ρ is the partial correlation between y and u² given u.
+            </li>
+            <li>
+                <strong>When R² = r²:</strong> equality holds exactly when ρ = 0, which in the sample means γ̂ = 0 (the coefficient of u² is zero, equivalently its t-statistic is zero).
+                In the population it means the true quadratic term vanishes. Then the parabola reduces to a line and R² = r² again.
+            </li>
+            <li>
+                <strong>Adjusted R²:</strong> R²<sub>adj</sub> = 1 − (1 − R²)(n − 1)/(n − p − 1), with p = 2 predictors besides the intercept. It penalises the extra parameter.
+            </li>
+            <li>
+                <strong>Inference on γ:</strong> the t-statistic of γ̂ is γ̂/√(σ̂²(XᵀX)⁻¹<sub>33</sub>), with σ̂² = SSE/(n − 3). Under H₀: γ = 0 it has a t distribution with n − 3 degrees of freedom.
+                Under H₀ the expected increase R²<sub>parab</sub> − r² is (1 − r²)/(n − 2), since ρ² ~ Beta(½, (n − 3)/2) with mean 1/(n − 2).
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>3. Experiments</h2>
+        <div class="card">
+            <p>
+                <label>λ (Exercise 1): <input id="lambda" type="number" step="0.5" min="0.1" max="10" value="2"></label>
+                <button id="run">Run</button>
+            </p>
+            <p id="error" style="color:#a33;"></p>
+        </div>
+        <p>
+            The results are generated when you click Run. Simulations use a seeded generator, so the numbers do not change between runs for the same λ.
+            Exercise 1 uses 20 000 paths, each with the first 40 arrivals. Exercise 2 uses three datasets of n = 200 and a Monte Carlo check of the null case with 500 datasets.
+        </p>
+
+        <h2>Exercise 1: Poisson process</h2>
+        <div id="ex1"></div>
+
+        <h2>Exercise 2: parabolic regression</h2>
+        <div id="ex2"></div>
+    </section>
+
+    <section>
+        <h2>4. What the results show</h2>
+
+        <h3>Exercise 1</h3>
+        <ul>
+            <li>
+                <strong>Interarrival times (λ = 2).</strong> The mean is 0.503 against 1/λ = 0.5, the variance 0.246 against 0.25, and the KS distance to Exp(2) is 0.008, below the 5% critical value of 0.010.
+                The memoryless check gives P(X &gt; s + t | X &gt; s) = 0.611 against e<sup>−0.5</sup> = 0.607 (s = t = 0.5/λ, so λt = 0.5).
+            </li>
+            <li>
+                <strong>Arrival times.</strong> T<sub>5</sub> has mean 2.499 (theory 2.5) and variance 1.244 (theory 1.25); T<sub>10</sub> has mean 4.992 (theory 5) and variance 2.487 (theory 2.5). Every KS distance to the Erlang CDF is below the critical value. The CDF plot shows the empirical and theoretical curves on top of each other.
+            </li>
+            <li>
+                <strong>Counts.</strong> N(1) has mean 2.001 and variance 2.030 (both should equal λt = 2). The largest difference between the empirical and Poisson frequencies is 0.004, of order 1/√m.
+            </li>
+            <li>
+                <strong>Independence.</strong> corr(X<sub>1</sub>, X<sub>2</sub>) = 0.007, inside the 95% band ±0.014 for m = 20 000. Consistent with the i.i.d. result of Theorem 2.
+            </li>
+            <li>
+                <strong>Changing λ.</strong> With λ = 0.1 and λ = 10 the same laws hold: the mean and variance of N(1) equal λ, and the KS distances stay in the critical range. The rate only sets the time scale.
+            </li>
+        </ul>
+
+        <h3>Exercise 2</h3>
+        <ul>
+            <li>
+                <strong>Linear dataset.</strong> The parabola adds almost nothing: R² = 0.708 against r² = 0.707, and t(ĉ) = 0.73, not significant. The parabola reduces to the line, and R² = r² up to the small increase of Table B.
+            </li>
+            <li>
+                <strong>Parabola dataset.</strong> The Pearson correlation is almost zero (r² = 0.040), yet the parabola explains 94% of the variance (R² = 0.941), with ĉ = 0.995 and t = 54.7. Here R² and r² differ completely: the linear correlation misses a strong, symmetric dependence.
+            </li>
+            <li>
+                <strong>Exponential curve.</strong> r² = 0.822 and R² = 0.900. The parabola improves the line, but the relation is not exactly quadratic, so R² is only an approximation of the fit.
+            </li>
+            <li>
+                <strong>Identity R² = corr(y, ŷ)².</strong> Holds to rounding error on all three datasets (last column of Table A).
+            </li>
+            <li>
+                <strong>Null case (Table B).</strong> With no quadratic term, the mean increase R²<sub>parab</sub> − r² is 0.0016, against the theory (1 − r²)/(n − 2) = 0.0015. The t-test on ĉ rejects in 4.8% of datasets, close to the nominal 5%.
+            </li>
+            <li>
+                <strong>Adjusted R².</strong> The penalty for the extra parameter is small with n = 200 (0.941 against 0.940 for the parabola dataset). It matters more for small samples.
+            </li>
+        </ul>
+    </section>
+
+    <footer>HMWK 10 - Statistics</footer>
+</main>
+
+<script type="module" src="hw10.js"></script>
+</body>
+</html>
