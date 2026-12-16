@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMWK 11 - GBM, OU, Multinomial Limit and Inequalities</title>
+    <link rel="stylesheet" href="../statistics.css">
+</head>
+<body>
+<main>
+    <div class="breadcrumb"><a href="../index.html">Statistics</a> / Homework 11</div>
+
+    <h1>GBM and Ornstein–Uhlenbeck, the Poisson Limit, and Markov–Chebyshev</h1>
+    <p class="description">
+        Two continuous-time processes compared by simulation, the Poisson law as the limit of the multinomial, and proofs of the Markov and Chebyshev inequalities.
+    </p>
+
+    <section>
+        <h2>1. Exercise 1: GBM and Ornstein–Uhlenbeck</h2>
+
+        <h3>Geometric Brownian motion</h3>
+        <p>
+            dS<sub>t</sub> = μS<sub>t</sub> dt + σS<sub>t</sub> dW<sub>t</sub>. Apply Itô's formula to f(S) = ln S:
+            d ln S = (1/S) dS − (1/2S²)(dS)² = (μ − σ²/2) dt + σ dW, since (dS)² = σ²S² dt. Integrating,
+        </p>
+        <p style="text-align:center;">S<sub>t</sub> = S<sub>0</sub> exp((μ − σ²/2)t + σW<sub>t</sub>).</p>
+        <p>
+            So ln(S<sub>t</sub>/S<sub>0</sub>) is normal with mean (μ − σ²/2)t and sd σ√t, and S<sub>t</sub> is log-normal. Using E e<sup>σW<sub>t</sub></sup> = e<sup>σ²t/2</sup>:
+            E S<sub>t</sub> = S<sub>0</sub> e<sup>μt</sup>, and Var S<sub>t</sub> = S<sub>0</sub>² e<sup>2μt</sup>(e<sup>σ²t</sup> − 1).
+            The relative noise does not vanish: the spread grows with t.
+        </p>
+
+        <h3>Ornstein–Uhlenbeck process</h3>
+        <p>dX<sub>t</sub> = θ(m − X<sub>t</sub>) dt + σ dW<sub>t</sub>, with θ &gt; 0 the speed of mean reversion and m the long-run level.</p>
+        <p>
+            Multiply by the integrating factor e<sup>θt</sup>: d(e<sup>θt</sup>X<sub>t</sub>) = θm e<sup>θt</sup> dt + σ e<sup>θt</sup> dW<sub>t</sub>. Integrating,
+        </p>
+        <p style="text-align:center;">X<sub>t</sub> = m + (X<sub>0</sub> − m)e<sup>−θt</sup> + σ ∫<sub>0</sub><sup>t</sup> e<sup>−θ(t−s)</sup> dW<sub>s</sub>.</p>
+        <p>
+            The stochastic integral has mean zero, and by the Itô isometry its variance is σ²∫<sub>0</sub><sup>t</sup> e<sup>−2θ(t−s)</sup> ds = σ²(1 − e<sup>−2θt</sup>)/(2θ).
+            Hence E X<sub>t</sub> = m + (X<sub>0</sub> − m)e<sup>−θt</sup> and Var X<sub>t</sub> = σ²(1 − e<sup>−2θt</sup>)/(2θ) → σ²/(2θ).
+            The process has a stationary law N(m, σ²/(2θ)): paths are pulled back towards m and stay in a band of fixed width.
+        </p>
+
+        <h3>Comparison</h3>
+        <ul>
+            <li><strong>GBM:</strong> multiplicative noise, positive paths, unbounded spread growing like e<sup>σ²t</sup>. Log-returns are normal, which is why GBM models prices.</li>
+            <li><strong>OU:</strong> additive noise, no drift away from m, bounded spread. It models quantities that return to an equilibrium, such as interest rates or deviations from a fair level.</li>
+            <li><strong>Simulation:</strong> both use exact one-step updates (log-normal for GBM, Gaussian with the exact transition variance for OU), so there is no discretisation bias. The grid only affects how finely the paths are drawn.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>2. Exercise 2: Poisson as the limit of the multinomial</h2>
+
+        <h3>Setting</h3>
+        <p>
+            Let n trials fall into k categories with probabilities p<sub>1</sub>, …, p<sub>k</sub>, Σp<sub>i</sub> = 1. The counts (X<sub>1</sub>, …, X<sub>k</sub>) have the multinomial pmf
+        </p>
+        <p style="text-align:center;">P(X<sub>1</sub> = x<sub>1</sub>, …, X<sub>k</sub> = x<sub>k</sub>) = n! / (x<sub>1</sub>! ⋯ x<sub>k</sub>! (n − Σx<sub>i</sub>)!) · Π p<sub>i</sub><sup>x<sub>i</sub></sup> · (1 − Σp<sub>i</sub>)<sup>n − Σx<sub>i</sub></sup>.</p>
+        <p>
+            Here the last category has probability 1 − p<sub>1</sub> − p<sub>2</sub>. The experiment fixes the rates λ<sub>1</sub> = 2, λ<sub>2</sub> = 1 and takes p<sub>i</sub> = λ<sub>i</sub>/n, so that n p<sub>i</sub> = λ<sub>i</sub> stays fixed while n → ∞.
+        </p>
+
+        <h3>Theorem</h3>
+        <p>
+            For fixed x<sub>1</sub>, x<sub>2</sub> ≥ 0 and s = x<sub>1</sub> + x<sub>2</sub>, as n → ∞ with p<sub>i</sub> = λ<sub>i</sub>/n:
+        </p>
+        <p style="text-align:center;">P(X<sub>1</sub> = x<sub>1</sub>, X<sub>2</sub> = x<sub>2</sub>) → e<sup>−λ<sub>1</sub></sup> (λ<sub>1</sub><sup>x<sub>1</sub></sup>/x<sub>1</sub>!) · e<sup>−λ<sub>2</sub></sup> (λ<sub>2</sub><sup>x<sub>2</sub></sup>/x<sub>2</sub>!).</p>
+        <p><strong>Proof.</strong> Write the pmf as</p>
+        <p style="text-align:center;">
+            [n(n−1)⋯(n−s+1)/n<sup>s</sup>] · [λ<sub>1</sub><sup>x<sub>1</sub></sup>/x<sub>1</sub>!] · [λ<sub>2</sub><sup>x<sub>2</sub></sup>/x<sub>2</sub>!] · (1 − (λ<sub>1</sub>+λ<sub>2</sub>)/n)<sup>n−s</sup>.
+        </p>
+        <p>The four factors have limits:</p>
+        <ul>
+            <li>n(n−1)⋯(n−s+1)/n<sup>s</sup> = Π<sub>j&lt;s</sub>(1 − j/n) → 1, since s is fixed.</li>
+            <li>The two factors λ<sup>x</sup>/x! are constants in n.</li>
+            <li>(1 − c/n)<sup>n−s</sup> → e<sup>−c</sup> with c = λ<sub>1</sub> + λ<sub>2</sub>, because (1 − c/n)<sup>n</sup> → e<sup>−c</sup> and (1 − c/n)<sup>−s</sup> → 1.</li>
+        </ul>
+        <p>
+            The product is e<sup>−(λ<sub>1</sub>+λ<sub>2</sub>)</sup> λ<sub>1</sub><sup>x<sub>1</sub></sup>λ<sub>2</sub><sup>x<sub>2</sub></sup>/(x<sub>1</sub>! x<sub>2</sub>!), which is the product of two Poisson pmfs. ∎
+        </p>
+        <p>
+            The marginal law of X<sub>1</sub> is Binomial(n, λ<sub>1</sub>/n), which tends to Poisson(λ<sub>1</sub>); the same argument with a single category gives this as a special case. Summing the limit over x<sub>2</sub> recovers it.
+            The two counts become independent: the multinomial's negative dependence (n is fixed, so a large X<sub>1</sub> leaves less for X<sub>2</sub>) vanishes as n grows.
+        </p>
+    </section>
+
+    <section>
+        <h2>3. Exercise 3: Markov and Chebyshev inequalities</h2>
+
+        <h3>Markov's inequality</h3>
+        <p><strong>Statement.</strong> If X ≥ 0 and a &gt; 0, then P(X ≥ a) ≤ E X / a.</p>
+        <p>
+            <strong>Proof (discrete).</strong> E X = Σ<sub>x</sub> x P(X = x) ≥ Σ<sub>x ≥ a</sub> x P(X = x), since all terms are non-negative. For x ≥ a, x ≥ a, so
+            Σ<sub>x≥a</sub> x P(X = x) ≥ a Σ<sub>x≥a</sub> P(X = x) = a P(X ≥ a). Hence E X ≥ a P(X ≥ a). ∎
+        </p>
+        <p>
+            <strong>Continuous extension.</strong> With density f, E X = ∫<sub>0</sub><sup>∞</sup> x f(x) dx ≥ ∫<sub>a</sub><sup>∞</sup> x f(x) dx ≥ a ∫<sub>a</sub><sup>∞</sup> f(x) dx = a P(X ≥ a).
+            The same argument works for any non-negative random variable with a general distribution, using the integral with respect to the law of X.
+        </p>
+        <p>
+            <strong>Tightness.</strong> Let X take value a with probability p and 0 otherwise. Then E X = ap and P(X ≥ a) = p, so equality holds.
+        </p>
+
+        <h3>Chebyshev's inequality</h3>
+        <p><strong>Statement.</strong> If E X = μ and Var X = σ² &lt; ∞, then for every k &gt; 0, P(|X − μ| ≥ kσ) ≤ 1/k².</p>
+        <p>
+            <strong>Proof.</strong> Apply Markov's inequality to the non-negative variable (X − μ)² with a = k²σ². Since {|X − μ| ≥ kσ} = {(X − μ)² ≥ k²σ²},
+        </p>
+        <p style="text-align:center;">P(|X − μ| ≥ kσ) = P((X − μ)² ≥ k²σ²) ≤ E(X − μ)²/(k²σ²) = σ²/(k²σ²) = 1/k². ∎</p>
+        <p>
+            <strong>Continuous extension.</strong> The same substitution works with a density, since Markov holds for every non-negative random variable.
+            <strong>Tightness.</strong> X = ±kσ + μ with probability 1/(2k²) each, and μ otherwise, has variance σ² and P(|X − μ| ≥ kσ) = 1/k².
+        </p>
+
+        <h3>Experiment</h3>
+        <p>
+            Exp(1) (mean 1, variance 1) and Poisson(3) (mean 3, variance 3) are compared with the bounds, using 200 000 draws each.
+            The exact tails are computed from the densities and the pmf.
+        </p>
+    </section>
+
+    <section>
+        <h2>4. Experiments</h2>
+        <div class="card">
+            <p><button id="run">Run</button></p>
+        </div>
+        <p>
+            The results are generated when you click Run. Simulations use fixed seeds. Exercise 1 simulates 5000 paths of GBM and OU on [0, 1] with 200 steps,
+            using the parameters S<sub>0</sub> = 100, μ = 0.1, σ = 0.3 for GBM, and X<sub>0</sub> = 2, m = 1, θ = 2, σ = 0.5 for OU.
+        </p>
+
+        <h2>Exercise 1: GBM and OU</h2>
+        <div id="ex1"></div>
+
+        <h2>Exercise 2: multinomial limit</h2>
+        <div id="ex2"></div>
+
+        <h2>Exercise 3: inequalities</h2>
+        <div id="ex3"></div>
+    </section>
+
+    <section>
+        <h2>5. What the results show</h2>
+
+        <h3>Exercise 1</h3>
+        <ul>
+            <li>
+                <strong>Means.</strong> The simulated means track the theory at all times: at t = 1, E[S<sub>t</sub>] = 110.8 against 110.5, and E[X<sub>t</sub>] = 1.136 against 1.135 for OU.
+            </li>
+            <li>
+                <strong>Spread.</strong> The GBM sd grows from 15.3 at t = 0.25 to 34.9 at t = 1 (theory 33.9, and 33.4–34.7 across other seeds). The OU sd stays at 0.20–0.25 and approaches the stationary value σ/√(2θ) = 0.250.
+            </li>
+            <li>
+                <strong>Log-returns.</strong> For GBM the log-return has mean 0.056 against (μ − σ²/2) = 0.055 and sd 0.306 against σ = 0.3 (the sd is within sampling noise: other seeds give 0.298–0.307).
+            </li>
+            <li>
+                <strong>Trajectories.</strong> GBM paths fan out and their dispersion grows with the price level. OU paths start at 2, drift towards m = 1 and oscillate inside the band m ± 2σ/√(2θ). The mean-reversion is visible in the plots as a single exponential decay.
+            </li>
+        </ul>
+
+        <h3>Exercise 2</h3>
+        <ul>
+            <li>
+                <strong>Total variation distance.</strong> Between the exact multinomial joint pmf and the product of two Poissons, the distance is 0.22 at n = 5, 0.040 at n = 20, 0.0076 at n = 100 and 0.00075 at n = 1000: it goes to zero at rate about 1/n.
+            </li>
+            <li>
+                <strong>P(X₁ = 0)</strong> equals (1 − 2/n)<sup>n</sup>, which converges to e<sup>−2</sup> = 0.1353. The error is 0.058, 0.014, 0.0027 and 0.00027 for the four values of n.
+            </li>
+            <li>
+                <strong>Monte Carlo.</strong> At n = 1000, P̂(X₁ = 2) = 0.271 against the Poisson(2) value 0.271, and P̂(X₂ = 1) = 0.372 against 0.368 (within the standard error of about 0.006).
+            </li>
+        </ul>
+
+        <h3>Exercise 3</h3>
+        <ul>
+            <li>
+                <strong>Every bound holds.</strong> For Exp(1), Markov at a = 2 gives 0.50 against the exact tail 0.135; Chebyshev at k = 2 gives 0.25 against 0.050. For Poisson(3), Markov at a = 6 gives 0.50 against 0.084.
+            </li>
+            <li>
+                <strong>Looseness.</strong> The bounds use only the mean or variance, so they are loose for smooth tails. The gap widens as k or a grows: for Exp(1) and k = 3, Chebyshev gives 0.111 against 0.018.
+            </li>
+            <li>
+                <strong>Empirical tails</strong> agree with the exact tails to within the Monte Carlo error (about 0.001 for these sample sizes).
+            </li>
+        </ul>
+    </section>
+
+    <footer>HMWK 11 - Statistics</footer>
+</main>
+
+<script type="module" src="hw11.js"></script>
+</body>
+</html>
