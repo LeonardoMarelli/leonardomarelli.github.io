@@ -405,7 +405,7 @@ export function runAll() {
 
 export function init() {
   if (!$('run')) return;
-  $('run').addEventListener('click', runAll);   // results are generated on click
+  $('run').addEventListener('click', runAll);   // results are generated on clicks
 }
 
 if (typeof document !== 'undefined') {
