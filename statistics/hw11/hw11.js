@@ -304,14 +304,14 @@ function renderEx1(out) {
   plots.style.gap = '12px';
 
   // A. GBM paths with simulated and theoretical mean
-  const gSeries = G.paths.map(p => ({ pts: p.map((v, i) => [times[i], v]), color: DOTS, op: 0.5, width: 1 }));
+  const gSeries = G.paths.map(p => ({ pts: Array.from(p, (v, i) => [times[i], v]), color: DOTS, op: 0.5, width: 1 }));
   gSeries[0].label = 'sample paths';
   gSeries.push({ pts: times.map(t => [t, G.meanSim[Math.round(t / G.dt)]]), color: BLUE, label: 'simulated mean' });
   gSeries.push({ pts: times.map(t => [t, gbmMean(GBM, t)]), color: ORANGE, dash: '6 4', label: 'theory E[S_t]' });
   plots.appendChild(svgPlot({ series: gSeries, xr: [0, T_HORIZON], title: 'A. Geometric Brownian motion', xlabel: 't', ylabel: 'S_t' }));
 
   // B. OU paths with simulated mean and stationary band m ± 2 σ/√(2θ)
-  const uSeries = U.paths.map(p => ({ pts: p.map((v, i) => [times[i], v]), color: DOTS, op: 0.5, width: 1 }));
+  const uSeries = U.paths.map(p => ({ pts: Array.from(p, (v, i) => [times[i], v]), color: DOTS, op: 0.5, width: 1 }));
   uSeries[0].label = 'sample paths';
   const sdStat = OU.sigma / Math.sqrt(2 * OU.theta);
   uSeries.push({ pts: times.map(t => [t, U.meanSim[Math.round(t / U.dt)]]), color: BLUE, label: 'simulated mean' });
@@ -385,12 +385,22 @@ function renderEx3(out) {
     'Every bound holds. Markov is loose for smooth tails; Chebyshev is loose because it uses only the variance. Both are tight for specially designed distributions (Section 3 of the page).'));
 }
 
+// Each exercise renders in its own try/catch, so an error in one does not hide the others.
+function safe(out, fn) {
+  out.textContent = '';
+  try {
+    fn(out);
+  } catch (err) {
+    out.appendChild(el('p', `Error while rendering: ${err.message}`, undefined));
+    out.lastChild.style.color = '#a33';
+    console.error(err);
+  }
+}
+
 export function runAll() {
-  const out1 = $('ex1'), out2 = $('ex2'), out3 = $('ex3');
-  out1.textContent = ''; out2.textContent = ''; out3.textContent = '';
-  renderEx1(out1);
-  renderEx2(out2);
-  renderEx3(out3);
+  safe($('ex1'), renderEx1);
+  safe($('ex2'), renderEx2);
+  safe($('ex3'), renderEx3);
 }
 
 export function init() {
